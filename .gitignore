@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+
+# macOS
+.DS_Store
+._*
+.Spotlight-V100
+.Trashes
+
+# Large binary model weights (re-generate by running training)
+outputs/model_weights/*.pt
+outputs/model_weights/*.pkl
+outputs/model_weights/*.npy
+
+# Large datasets
+data/cardio_train.csv
+
+# CatBoost training artifacts
+catboost_info/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# Env
+.env

@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CardioSense AI — CVD Risk Predictor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/static/style.css"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<!-- ── NAVBAR ──────────────────────────────────────────────────────────────── -->
+<nav class="navbar">
+  <a href="#" class="nav-logo">
+    <span class="heart-icon">♥</span>
+    CardioSense AI
+  </a>
+  <ul class="nav-links">
+    <li><a href="#predictor">Predict</a></li>
+    <li><a href="#architecture">Model</a></li>
+  </ul>
+  <div class="nav-badge">
+    <span class="status-dot" id="status-dot"></span>
+    <span id="status-txt" style="font-size:0.78rem">Connecting…</span>
+  </div>
+</nav>
+
+
+<!-- ── HERO ────────────────────────────────────────────────────────────────── -->
+<section id="hero">
+  <canvas id="ecg-canvas"></canvas>
+  <div class="hero-glow"></div>
+
+  <div class="hero-content fade-in">
+    <div class="hero-eyebrow">
+      <span>♥</span> AI-Powered Clinical Decision Support
+    </div>
+    <h1 class="hero-title">
+      Predict <span>Cardiovascular</span><br/>Disease Risk
+    </h1>
+    <p class="hero-subtitle">
+      CNN-BiLSTM-Attention ensemble trained on 68,000+ patients.
+      Explainable predictions via SHAP &amp; local LLM clinical insights.
+    </p>
+    <button class="hero-cta" id="hero-cta">
+      Analyse Patient Risk
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+        <path d="M8 3v10M3 8l5 5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </button>
+
+    <div class="hero-badges fade-in fade-in-delay-1">
+      <div class="badge"><b>CNN-BiLSTM</b> Attention Model</div>
+      <div class="badge"><b>5-Fold</b> Cross-Validated</div>
+      <div class="badge"><b>20</b> Engineered Features</div>
+      <div class="badge"><b>SHAP</b> Explainability</div>
+      <div class="badge"><b>Ollama</b> LLM Insights</div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ── PREDICTOR ────────────────────────────────────────────────────────────── -->
+<section id="predictor">
+  <div class="predictor-wrapper">
+    <div class="section-header observe-fade">
+      <h2>Patient Risk Analysis</h2>
+      <p>Enter patient vitals and lifestyle factors — get instant risk assessment with explanations.</p>
+    </div>
+
+    <div class="predictor-grid">
+
+      <!-- ── LEFT: FORM ──────────────────────────────────────────────── -->
+      <div class="form-panel observe-fade">
+        <h2>Patient Data</h2>
+
+        <!-- Age -->
+        <div class="form-group">
+          <div class="form-label">
+            Age
+            <span class="live-val" id="age_val">52 yrs</span>
+          </div>
+          <div class="slider-wrap">
+            <input type="range" id="age" data-key="age" data-unit=" yrs"
+                   min="30" max="70" value="52" step="1"/>
+          </div>
+        </div>
+
+        <!-- Systolic BP -->
+        <div class="form-group">
+          <div class="form-label">
+            Systolic BP
+            <span class="live-val" id="ap_hi_val">120 mmHg</span>
+          </div>
+          <div class="slider-wrap">
+            <input type="range" id="ap_hi" data-key="ap_hi" data-unit=" mmHg"
+                   min="60" max="250" value="120" step="1"/>
+          </div>
+        </div>
+
+        <!-- Diastolic BP -->
+        <div class="form-group">
+          <div class="form-label">
+            Diastolic BP
+            <span class="live-val" id="ap_lo_val">80 mmHg</span>
+          </div>
+          <div class="slider-wrap">
+            <input type="range" id="ap_lo" data-key="ap_lo" data-unit=" mmHg"
+                   min="40" max="150" value="80" step="1"/>
+          </div>
+        </div>
+
+        <!-- Height -->
+        <div class="form-group">
+          <div class="form-label">
+            Height
+            <span class="live-val" id="height_val">165 cm</span>
+          </div>
+          <div class="slider-wrap">
+            <input type="range" id="height" data-key="height" data-unit=" cm"
+                   min="140" max="200" value="165" step="1"/>
+          </div>
+        </div>
+
+        <!-- Weight -->
+        <div class="form-group">
+          <div class="form-label">
+            Weight
+            <span class="live-val" id="weight_val">70 kg</span>
+          </div>
+          <div class="slider-wrap">
+            <input type="range" id="weight" data-key="weight" data-unit=" kg"
+                   min="40" max="150" value="70" step="1"/>
+          </div>
+        </div>
+
+        <!-- Cholesterol -->
+        <div class="form-group">
+          <div class="form-label">Cholesterol</div>
+          <div class="seg-group" data-key="cholesterol">
+            <button class="seg-btn active" data-val="Normal">Normal</button>
+            <button class="seg-btn"        data-val="Above normal">Above Normal</button>
+            <button class="seg-btn"        data-val="Well above normal">Well Above</button>
+          </div>
+        </div>
+
+        <!-- Glucose -->
+        <div class="form-group">
+          <div class="form-label">Glucose</div>
+          <div class="seg-group" data-key="glucose">
+            <button class="seg-btn active" data-val="Normal">Normal</button>
+            <button class="seg-btn"        data-val="Above normal">Above Normal</button>
+            <button class="seg-btn"        data-val="Well above normal">Well Above</button>
+          </div>
+        </div>
+
+        <!-- Gender / Smoker / Active -->
+        <div class="form-group">
+          <div class="form-label" style="margin-bottom:0.7rem">Lifestyle</div>
+          <div class="toggle-row">
+            <div>
+              <span class="toggle-label">Gender</span>
+              <div class="toggle-group" data-key="gender">
+                <button class="tog-btn active" data-val="Female">Female</button>
+                <button class="tog-btn"        data-val="Male">Male</button>
+              </div>
+            </div>
+            <div>
+              <span class="toggle-label">Smoker</span>
+              <div class="toggle-group" data-key="smoker">
+                <button class="tog-btn active" data-val="No">No</button>
+                <button class="tog-btn"        data-val="Yes">Yes</button>
+              </div>
+            </div>
+            <div>
+              <span class="toggle-label">Active</span>
+              <div class="toggle-group" data-key="active">
+                <button class="tog-btn active" data-val="Yes">Yes</button>
+                <button class="tog-btn"        data-val="No">No</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Submit -->
+        <button class="predict-btn" id="predict-btn">
+          <span id="btn-text">Analyse Risk</span>
+          <span id="btn-spinner" class="spinner hidden"></span>
+        </button>
+
+        <div id="form-error" class="error-banner hidden"></div>
+      </div><!-- /form-panel -->
+
+
+      <!-- ── RIGHT: RESULTS ─────────────────────────────────────────── -->
+      <div class="results-panel observe-fade">
+
+        <!-- Placeholder -->
+        <div id="results-placeholder">
+          <div style="background:var(--card-bg);border:1px dashed var(--border);border-radius:14px;padding:4rem 2rem;text-align:center;backdrop-filter:blur(8px)">
+            <div style="font-size:3rem;opacity:0.25;margin-bottom:1rem">♥</div>
+            <p style="font-size:1rem;color:var(--text-muted)">Enter patient data and click <b style="color:var(--text)">Analyse Risk</b><br/>to see the prediction.</p>
+          </div>
+        </div>
+
+        <!-- Risk card (hidden until prediction) -->
+        <div id="risk-card" class="risk-card hidden">
+          <!-- Gauge -->
+          <div class="gauge-wrap">
+            <svg id="risk-gauge" viewBox="0 0 200 120">
+              <!-- Track arc -->
+              <path d="M 20 100 A 80 80 0 0 1 180 100"
+                    fill="none" stroke="rgba(255,255,255,0.08)"
+                    stroke-width="12" stroke-linecap="round"/>
+              <!-- Fill arc -->
+              <path id="gauge-fill"
+                    d="M 20 100 A 80 80 0 0 1 180 100"
+                    fill="none" stroke="#06d6a0"
+                    stroke-width="12" stroke-linecap="round"
+                    stroke-dasharray="251.3"
+                    stroke-dashoffset="251.3"
+                    style="transition: stroke-dashoffset 1.2s cubic-bezier(0.34,1.56,0.64,1), stroke 0.5s ease"/>
+              <!-- Needle -->
+              <line id="gauge-needle"
+                    x1="100" y1="100" x2="100" y2="28"
+                    stroke="#06d6a0" stroke-width="2.5" stroke-linecap="round"
+                    transform="rotate(-90, 100, 100)"
+                    style="transition: transform 1.2s cubic-bezier(0.34,1.56,0.64,1), stroke 0.5s ease"/>
+              <!-- Center dot -->
+              <circle cx="100" cy="100" r="5" fill="rgba(255,255,255,0.6)"/>
+              <!-- Labels -->
+              <text x="100" y="82" text-anchor="middle"
+                    font-family="JetBrains Mono, monospace"
+                    font-size="18" font-weight="700" fill="#dde8f4"
+                    id="gauge-percent">--%</text>
+              <text x="100" y="116" text-anchor="middle"
+                    font-family="Inter, sans-serif"
+                    font-size="8.5" font-weight="600" fill="#6e89a8"
+                    id="gauge-label">AWAITING INPUT</text>
+              <!-- Ticks -->
+              <text x="16"  y="115" font-size="7.5" fill="#6e89a8" text-anchor="middle">LOW</text>
+              <text x="100" y="20"  font-size="7.5" fill="#6e89a8" text-anchor="middle">MOD</text>
+              <text x="184" y="115" font-size="7.5" fill="#6e89a8" text-anchor="middle">HIGH</text>
+            </svg>
+          </div>
+          <!-- Risk info -->
+          <div class="risk-info">
+            <div class="risk-label-text" id="risk-label-text">—</div>
+            <div class="risk-prob" id="risk-prob-text">Probability: —</div>
+            <!-- Engineered features -->
+            <div class="eng-strip" id="eng-strip">
+              <span class="eng-pill">BMI <b id="eng-bmi">—</b></span>
+              <span class="eng-pill">Pulse Pressure <b id="eng-pp">—</b></span>
+              <span class="eng-pill">MAP <b id="eng-map">—</b></span>
+              <span class="eng-pill">Hypertension <b id="eng-hyp">—</b></span>
+            </div>
+          </div>
+        </div><!-- /risk-card -->
+
+        <!-- SHAP card -->
+        <div id="shap-card" class="shap-card hidden">
+          <h3>Feature Contributions</h3>
+          <p class="shap-subtitle">SHAP values — red bars increase risk, teal bars decrease risk</p>
+          <div class="shap-chart-wrap">
+            <canvas id="shap-chart"></canvas>
+          </div>
+        </div>
+
+        <!-- LLM card -->
+        <div id="llm-card" class="llm-card hidden">
+          <div class="llm-header">
+            <span class="llm-icon">◎</span>
+            <span class="llm-title">Clinical AI Explanation</span>
+            <span class="llm-model-tag">llama3</span>
+          </div>
+          <p id="llm-explanation"></p>
+          <div class="rec-section">
+            <h4>Recommendations</h4>
+            <ul id="rec-list"></ul>
+          </div>
+          <div id="ollama-warn" class="ollama-warn hidden"></div>
+        </div>
+
+        <!-- Skeleton loader -->
+        <div id="skeleton" class="hidden">
+          <div class="skeleton-card">
+            <div class="skeleton-line h-full"></div>
+            <div class="skeleton-line w-3-4"></div>
+            <div class="skeleton-line w-1-2"></div>
+          </div>
+          <div class="skeleton-card" style="margin-top:1.5rem">
+            <div class="skeleton-line" style="height:200px;margin-bottom:0"></div>
+          </div>
+          <div class="skeleton-card" style="margin-top:1.5rem">
+            <div class="skeleton-line"></div>
+            <div class="skeleton-line w-3-4"></div>
+            <div class="skeleton-line w-1-2"></div>
+            <div class="skeleton-line w-3-4"></div>
+          </div>
+        </div>
+
+      </div><!-- /results-panel -->
+    </div><!-- /predictor-grid -->
+  </div>
+</section>
+
+
+<!-- ── ARCHITECTURE ─────────────────────────────────────────────────────────── -->
+<section id="architecture">
+  <div class="arch-wrapper">
+    <div class="section-header observe-fade">
+      <h2>How It Works</h2>
+      <p>A deep learning pipeline designed to extract maximum signal from tabular clinical data.</p>
+    </div>
+
+    <div class="pipeline observe-fade">
+      <div class="pipe-step">
+        <span class="pipe-icon">📋</span>
+        <div class="pipe-name">Input</div>
+        <div class="pipe-detail">20 features</div>
+      </div>
+      <span class="pipe-arrow">→</span>
+      <div class="pipe-step">
+        <span class="pipe-icon">🔲</span>
+        <div class="pipe-name">Multi-Scale CNN</div>
+        <div class="pipe-detail">kernels 1,3,5</div>
+      </div>
+      <span class="pipe-arrow">→</span>
+      <div class="pipe-step">
+        <span class="pipe-icon">🔄</span>
+        <div class="pipe-name">BiLSTM</div>
+        <div class="pipe-detail">3 layers, 256-dim</div>
+      </div>
+      <span class="pipe-arrow">→</span>
+      <div class="pipe-step">
+        <span class="pipe-icon">👁</span>
+        <div class="pipe-name">Attention</div>
+        <div class="pipe-detail">8-head MHA</div>
+      </div>
+      <span class="pipe-arrow">→</span>
+      <div class="pipe-step">
+        <span class="pipe-icon">🗂</span>
+        <div class="pipe-name">Ensemble</div>
+        <div class="pipe-detail">5 fold models</div>
+      </div>
+      <span class="pipe-arrow">→</span>
+      <div class="pipe-step" style="border-color:rgba(230,57,70,0.4)">
+        <span class="pipe-icon">♥</span>
+        <div class="pipe-name">Risk Score</div>
+        <div class="pipe-detail">0–100%</div>
+      </div>
+    </div>
+
+    <div class="stat-grid observe-fade">
+      <div class="stat-card">
+        <span class="stat-val">68k+</span>
+        <div class="stat-lbl">Training patients</div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-val">20</span>
+        <div class="stat-lbl">Engineered features</div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-val">5</span>
+        <div class="stat-lbl">Fold ensemble</div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-val">2.5M</span>
+        <div class="stat-lbl">Model parameters</div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-val">SHAP</span>
+        <div class="stat-lbl">XAI explainability</div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-val">LLM</span>
+        <div class="stat-lbl">Clinical narrative</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ── FOOTER ───────────────────────────────────────────────────────────────── -->
+<footer>
+  <div class="footer-inner">
+    <span>♥ CardioSense AI</span>
+    <span>·</span>
+    <span>CNN-BiLSTM-Attention + SHAP + Ollama</span>
+    <span>·</span>
+    <span>Kaggle CVD Dataset · 68,000+ patients</span>
+    <span>·</span>
+    <span style="color:var(--accent)">For research use only</span>
+  </div>
+</footer>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CardioSense AI — Architecture & Workflow Diagrams</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --border: #30363d;
+      --accent: #58a6ff;
+      --accent2: #f78166;
+      --accent3: #7ee787;
+      --accent4: #d2a8ff;
+      --accent5: #ffa657;
+      --text: #e6edf3;
+      --muted: #8b949e;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 24px 40px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .heart-icon {
+      width: 44px; height: 44px;
+      background: linear-gradient(135deg, #f78166, #ff6b6b);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+      box-shadow: 0 0 20px rgba(247, 129, 102, 0.4);
+    }
+
+    header h1 { font-size: 24px; font-weight: 700; }
+    header p { color: var(--muted); font-size: 13px; margin-top: 2px; }
+
+    nav {
+      display: flex;
+      gap: 8px;
+      padding: 16px 40px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    nav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 13px;
+      padding: 6px 14px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      transition: all 0.2s;
+    }
+
+    nav a:hover, nav a.active {
+      color: var(--accent);
+      border-color: var(--accent);
+      background: rgba(88, 166, 255, 0.08);
+    }
+
+    main {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 40px;
+    }
+
+    .section {
+      margin-bottom: 60px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .section-number {
+      width: 32px; height: 32px;
+      background: var(--accent);
+      color: #0d1117;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .section h2 {
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    .section-desc {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 24px;
+      padding-left: 44px;
+    }
+
+    .diagram-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .diagram-card .diagram-body {
+      padding: 32px;
+      overflow-x: auto;
+    }
+
+    .mermaid {
+      display: flex;
+      justify-content: center;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 16px 32px;
+      border-top: 1px solid var(--border);
+      background: rgba(255,255,255,0.02);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .legend-dot {
+      width: 12px; height: 12px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-top: 32px;
+    }
+
+    .metric-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .metric-value {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--accent3);
+    }
+
+    .metric-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 32px;
+      color: var(--muted);
+      font-size: 12px;
+      border-top: 1px solid var(--border);
+      margin-top: 40px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="heart-icon">♥</div>
+  <div>
+    <h1>CardioSense AI</h1>
+    <p>Cardiovascular Disease Prediction — Architecture &amp; Workflow Diagrams</p>
+  </div>
+</header>
+
+<nav>
+  <a href="#architecture" class="active">System Architecture</a>
+  <a href="#workflow">ML Pipeline Workflow</a>
+  <a href="#inference">Inference Flow</a>
+  <a href="#models">Model Ensemble</a>
+  <a href="#metrics">Performance</a>
+</nav>
+
+<main>
+
+  <!-- ═══════════════════════════════════════════
+       SECTION 1 — SYSTEM ARCHITECTURE
+  ═══════════════════════════════════════════ -->
+  <div class="section" id="architecture">
+    <div class="section-header">
+      <div class="section-number">1</div>
+      <h2>System Architecture</h2>
+    </div>
+    <p class="section-desc">
+      High-level view of all system components, their tiers, and how they interconnect.
+    </p>
+    <div class="diagram-card">
+      <div class="diagram-body">
+        <div class="mermaid">
+graph TB
+    subgraph CLIENT["🌐 Client Tier"]
+        direction LR
+        WEB["Web Browser\n(web/index.html)\nECG Animation · Risk Gauge\nSHAP Chart · Patient Form"]
+        GRAD["Gradio UI\napp.py · port 7860\nFallback Interface"]
+    end
+
+    subgraph API["⚙️ API Tier  —  server.py · FastAPI · port 8000"]
+        direction LR
+        EP1["POST /api/predict\nFull Inference Pipeline"]
+        EP2["GET /api/health\nModel & Ollama Status"]
+        STATIC["GET /static/*\nServes CSS · JS"]
+    end
+
+    subgraph INFER["🔮 Inference Engine"]
+        direction TB
+        FE["Feature Engineering\nfeature_engineering.py\n24-feature matrix\nBMI · MAP · blood_diff\nrisk_score · interactions"]
+        SCALE["Scalers\nbase_scaler.pkl\nfeat_scaler.pkl\nQuantileTransformer"]
+        ENS["Stacking Ensemble\nLogistic Regression meta-learner\nOutputs P(CVD) ∈ 0,1"]
+    end
+
+    subgraph DL["🧠 Deep Learning  (PyTorch)"]
+        CNN["CNN-BiLSTM-Attention\nmodel_fold{1-5}.pt\n2.56M parameters\nMulti-Scale CNN → BiLSTM\n→ Multi-Head Attention"]
+        FTT["FT-Transformer\nft_fold{1-5}.pt\n~1.2M parameters\nFeature Tokenizer\n→ Transformer Encoder"]
+    end
+
+    subgraph GBDT["🌲 Gradient Boosting"]
+        LGB["LightGBM\nlgb_model.pkl\nOptuna-tuned 40 trials"]
+        XGB["XGBoost\nxgb_model.pkl\nOptuna-tuned 40 trials"]
+        CAT["CatBoost\ncat_model.pkl\nNative categorical handling"]
+    end
+
+    subgraph XAI["💡 Explainability Layer"]
+        SHAP["SHAP\nexplainer.py\nKernelExplainer\nPer-feature attribution"]
+        MC["MC Dropout\nuncertainty.py\n30 stochastic passes\n95% confidence interval"]
+        DICE["DiCE Counterfactuals\ncounterfactual.py\nWhat-if scenarios\nActionable guidance"]
+        LLM["Ollama LLM\nllm_explainer.py\nllama3:latest (local)\nClinical narratives"]
+    end
+
+    subgraph STORE["💾 Artifact Store"]
+        direction LR
+        WGTS["outputs/model_weights/\n15 model files\n2 scaler files\nOOF probability arrays"]
+        RPTS["outputs/reports/\nSHAP values · metrics\nUncertainty results\nCounterfactuals · LLM JSON"]
+        PLOTS["outputs/plots/\nROC · PRC · Calibration\nSHAP summary · Waterfall\nTraining curves"]
+    end
+
+    subgraph DATA["📊 Data"]
+        RAW["data/cardio_train.csv\n70,000 raw records\nKaggle dataset"]
+        CLEAN["data/train.csv\ndata/test.csv\n68,335 cleaned records\n80/20 stratified split"]
+    end
+
+    WEB -->|"REST JSON"| EP1
+    GRAD -->|"Internal call"| FE
+    EP1 --> FE
+    EP2 --> WGTS
+    STATIC --> WEB
+
+    FE --> SCALE
+    SCALE --> ENS
+    ENS --> CNN
+    ENS --> FTT
+    ENS --> LGB
+    ENS --> XGB
+    ENS --> CAT
+    CNN -->|"P(CVD) ×5 folds avg"| ENS
+    FTT -->|"P(CVD) ×5 folds avg"| ENS
+    LGB -->|"P(CVD)"| ENS
+    XGB -->|"P(CVD)"| ENS
+    CAT -->|"P(CVD)"| ENS
+
+    ENS -->|"Final P(CVD)"| SHAP
+    ENS -->|"Input + prob"| MC
+    ENS -->|"Input + features"| DICE
+    SHAP -->|"Top-3 features"| LLM
+    MC -->|"CI + confidence"| LLM
+    DICE -->|"Scenarios"| LLM
+
+    SHAP --> RPTS
+    MC --> RPTS
+    DICE --> RPTS
+    LLM --> RPTS
+
+    WGTS -.->|"load at startup"| CNN
+    WGTS -.->|"load at startup"| FTT
+    WGTS -.->|"load at startup"| LGB
+    WGTS -.->|"load at startup"| XGB
+    WGTS -.->|"load at startup"| CAT
+    WGTS -.->|"load at startup"| ENS
+    WGTS -.->|"load at startup"| SCALE
+
+    RAW -->|"preprocess.py"| CLEAN
+    CLEAN -.->|"training phase only"| DL
+    CLEAN -.->|"training phase only"| GBDT
+
+    EP1 -->|"response JSON"| WEB
+
+    style CLIENT fill:#1a2332,stroke:#58a6ff,color:#e6edf3
+    style API fill:#1a2a1a,stroke:#7ee787,color:#e6edf3
+    style INFER fill:#2a1a2a,stroke:#d2a8ff,color:#e6edf3
+    style DL fill:#2a1f10,stroke:#ffa657,color:#e6edf3
+    style GBDT fill:#10232a,stroke:#58a6ff,color:#e6edf3
+    style XAI fill:#2a1a1a,stroke:#f78166,color:#e6edf3
+    style STORE fill:#1a1f1a,stroke:#7ee787,color:#e6edf3
+    style DATA fill:#1f1a10,stroke:#ffa657,color:#e6edf3
+        </div>
+      </div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#58a6ff"></div>API / Client</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#d2a8ff"></div>Inference Engine</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#ffa657"></div>Deep Learning</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#7ee787"></div>Gradient Boosting</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#f78166"></div>Explainability (XAI)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#8b949e"></div>Artifact Storage</div>
+        <div class="legend-item">— solid: runtime data flow &nbsp;|&nbsp; ‐ ‐ dashed: model loading at startup</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       SECTION 2 — ML PIPELINE WORKFLOW
+  ═══════════════════════════════════════════ -->
+  <div class="section" id="workflow">
+    <div class="section-header">
+      <div class="section-number">2</div>
+      <h2>ML Pipeline Workflow</h2>
+    </div>
+    <p class="section-desc">
+      Sequential end-to-end pipeline from raw CSV data through training, evaluation, explainability, and deployment.
+    </p>
+    <div class="diagram-card">
+      <div class="diagram-body">
+        <div class="mermaid">
+flowchart TD
+    A(["📁 cardio_train.csv\n70,000 raw records"])
+
+    subgraph P1["STAGE 1 — Data Preparation  (preprocess.py)"]
+        direction TB
+        B["Remove invalid records\nAge 1–100 · BP 70–240\nIQR outlier filter on vitals\n→ 68,335 clean samples"]
+        C["QuantileTransformer\nGaussian normalization\nage · height · weight · ap_hi · ap_lo\n→ base_scaler.pkl"]
+        D["Stratified 80/20 split\ntrain.csv  |  test.csv\npreserves class balance"]
+    end
+
+    subgraph P2["STAGE 2 — Feature Engineering  (feature_engineering.py)"]
+        direction TB
+        E["Base features (11)\nage_years · gender · height · weight\nap_hi · ap_lo · cholesterol\nglucose · smoke · alco · active"]
+        F["Derived features (13)\nBMI · blood_diff · MAP\nhypertense · obese · bp_category\nbmi_category · age_hypertense\nchol_age · bp_bmi · smoke_age\nrisk_score · active_risk"]
+        G["Final 24-feature matrix\n→ feat_scaler.pkl"]
+    end
+
+    subgraph P3["STAGE 3 — Deep Learning Training  (train.py)"]
+        direction LR
+        H["CNN-BiLSTM-Attention\n5-fold StratifiedKFold\nAdamW + CosineAnnealing\nMixup aug · FocalBCE\n→ model_fold{1-5}.pt"]
+        I["FT-Transformer\n5-fold StratifiedKFold\nd_token=64 · 3 layers\n8-head attention\n→ ft_fold{1-5}.pt"]
+    end
+
+    subgraph P4["STAGE 4 — Gradient Boosting  (ensemble.py)"]
+        direction LR
+        J["LightGBM\nOptuna 40 trials\n→ lgb_model.pkl"]
+        K["XGBoost\nOptuna 40 trials\n→ xgb_model.pkl"]
+        L["CatBoost\nnative categoricals\n→ cat_model.pkl"]
+        M["Stacking Meta-learner\nLogistic Regression on OOF\nCalibratedClassifierCV\n→ meta_learner.pkl"]
+    end
+
+    subgraph P5["STAGE 5 — Evaluation  (evaluate.py)"]
+        direction TB
+        N["Ensemble inference\n40% DL + 60% GBDT"]
+        O["Threshold optimization\nYouden-J argmax(TPR−FPR)\nCost-sensitive: FN×1.5"]
+        PP["Bootstrap 95% CIs\n1000 resamples\nAUROC · AUPRC · F1\nAccuracy · Brier score"]
+        Q["Plots & reports\nROC · PRC · Calibration\nConfusion matrix\nmetrics.json"]
+    end
+
+    subgraph P6["STAGE 6 — Explainability"]
+        direction LR
+        R["SHAP (explainer.py)\nKernelExplainer\n200 background samples\n500 explanation samples\n→ shap_values.npz"]
+        S["MC Dropout (uncertainty.py)\n30 stochastic passes\n95% confidence intervals\nclinical confidence label\n→ uncertainty_results.json"]
+        T["DiCE (counterfactual.py)\nActionable what-if scenarios\nimmutable: age · gender · height\n→ counterfactuals.json"]
+        U["Ollama LLM (llm_explainer.py)\nllama3:latest (local)\nstructured clinical prompt\n→ llm_explanations.json"]
+    end
+
+    subgraph P7["STAGE 7 — Deployment"]
+        direction LR
+        V["FastAPI Server\nserver.py · port 8000\nload all 15 model artifacts\nload 2 scalers"]
+        W["Gradio UI\napp.py · port 7860\nfallback interface"]
+        X["Web Frontend\nweb/ · index.html\nECG animation · risk gauge\nSHAP charts"]
+    end
+
+    A --> P1
+    B --> C --> D
+    P1 --> P2
+    E --> F --> G
+    P2 --> P3
+    P2 --> P4
+    H & I --> M
+    J & K & L --> M
+    P3 & P4 --> P5
+    N --> O --> PP --> Q
+    P5 --> P6
+    R & S --> U
+    T --> U
+    P6 --> P7
+    V --> X
+
+    style P1 fill:#1a2332,stroke:#58a6ff,stroke-width:2px,color:#e6edf3
+    style P2 fill:#1f2a1a,stroke:#7ee787,stroke-width:2px,color:#e6edf3
+    style P3 fill:#2a1f10,stroke:#ffa657,stroke-width:2px,color:#e6edf3
+    style P4 fill:#10232a,stroke:#58a6ff,stroke-width:2px,color:#e6edf3
+    style P5 fill:#2a1a2a,stroke:#d2a8ff,stroke-width:2px,color:#e6edf3
+    style P6 fill:#2a1a1a,stroke:#f78166,stroke-width:2px,color:#e6edf3
+    style P7 fill:#1a2010,stroke:#7ee787,stroke-width:2px,color:#e6edf3
+        </div>
+      </div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#58a6ff"></div>Stage 1: Data Prep</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#7ee787"></div>Stage 2: Feature Eng.</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#ffa657"></div>Stage 3: Deep Learning</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#58a6ff"></div>Stage 4: Boosting</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#d2a8ff"></div>Stage 5: Evaluation</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#f78166"></div>Stage 6: XAI</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#7ee787"></div>Stage 7: Deploy</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       SECTION 3 — REAL-TIME INFERENCE FLOW
+  ═══════════════════════════════════════════ -->
+  <div class="section" id="inference">
+    <div class="section-header">
+      <div class="section-number">3</div>
+      <h2>Real-Time Inference Flow</h2>
+    </div>
+    <p class="section-desc">
+      Sequence of steps triggered when the web frontend submits a patient prediction request to the API.
+    </p>
+    <div class="diagram-card">
+      <div class="diagram-body">
+        <div class="mermaid">
+sequenceDiagram
+    actor User as 👤 User
+    participant FE as 🖥️ Web Frontend<br/>(web/app.js)
+    participant API as ⚙️ FastAPI<br/>(server.py :8000)
+    participant FEng as 🔧 Feature Eng.<br/>(feature_engineering.py)
+    participant Scale as 📐 Scalers<br/>(base + feat)
+    participant DL as 🧠 DL Ensemble<br/>(CNN ×5 + FTT ×5)
+    participant GB as 🌲 GBDT Ensemble<br/>(LGB + XGB + CAT)
+    participant Meta as 🎯 Meta-Learner<br/>(LogisticRegression)
+    participant SHAP as 💡 SHAP
+    participant MC as 📊 MC Dropout
+    participant LLM as 🤖 Ollama LLM<br/>(llama3)
+
+    User->>FE: Fill patient form<br/>(age, BP, cholesterol, etc.)
+    FE->>API: POST /api/predict<br/>JSON: 11 raw features
+
+    API->>FEng: compute_features(raw_input)
+    FEng-->>API: 24-feature vector<br/>(BMI, MAP, blood_diff, flags…)
+
+    API->>Scale: normalize(features)
+    Scale-->>API: scaled_features [24]
+
+    par DL inference (parallel)
+        API->>DL: forward(scaled_features)
+        Note over DL: CNN fold 1-5 → avg<br/>FTT fold 1-5 → avg
+        DL-->>API: p_dl ∈ [0,1]
+    and GBDT inference (parallel)
+        API->>GB: predict_proba(features)
+        Note over GB: LGB · XGB · CatBoost
+        GB-->>API: [p_lgb, p_xgb, p_cat]
+    end
+
+    API->>Meta: predict([p_dl, p_ftt, p_lgb, p_xgb, p_cat])
+    Meta-->>API: final_prob ∈ [0,1]
+
+    API->>SHAP: explain(features, final_prob)
+    Note over SHAP: KernelExplainer<br/>top-12 feature attributions
+    SHAP-->>API: shap_values[24]
+
+    API->>MC: mc_inference(features, T=30)
+    Note over MC: 30 dropout-on passes<br/>mean · std · 95% CI
+    MC-->>API: {mean, std, ci_low, ci_high}
+
+    API->>LLM: generate_narrative(patient, prob, shap_top3, ci)
+    Note over LLM: Ollama llama3:latest<br/>temp=0.3 · max_tokens=512
+    LLM-->>API: {explanation, recommendations[4]}
+
+    API-->>FE: JSON response<br/>{risk_label, risk_percent,<br/>engineered, shap, explanation,<br/>recommendations, ollama_available}
+
+    FE->>User: Render results<br/>Animated risk gauge<br/>SHAP bar chart<br/>Clinical explanation<br/>Actionable recommendations
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       SECTION 4 — MODEL ENSEMBLE ARCHITECTURE
+  ═══════════════════════════════════════════ -->
+  <div class="section" id="models">
+    <div class="section-header">
+      <div class="section-number">4</div>
+      <h2>Model Ensemble Architecture</h2>
+    </div>
+    <p class="section-desc">
+      Internal architecture of the 5-component stacking ensemble and the two deep learning models.
+    </p>
+    <div class="diagram-card">
+      <div class="diagram-body">
+        <div class="mermaid">
+graph LR
+    INPUT(["Input\n24 features"])
+
+    subgraph FOLD["5-Fold Cross-Validation (StratifiedKFold, seed=42)"]
+        direction TB
+
+        subgraph CNN_ARCH["CNN-BiLSTM-Attention  — 2.56M params"]
+            direction TB
+            C1["Multi-Scale CNN\nk=1,3,5 → concat → 96ch"]
+            C2["Residual Conv Blocks\n96→192→256 channels"]
+            C3["AdaptiveAvgPool1d(4)\n24 → 4 timesteps"]
+            C4["3-layer BiLSTM\nhidden=128 · bidirectional\nOutput: 256-dim"]
+            C5["8-head MultiHead Attention\n+ residual + LayerNorm"]
+            C6["Dual Pooling\nAvgPool ⊕ AttentionPool\n→ 512-dim"]
+            C7["FC Head\n512→256→128→64→1\nGELU · BN · Dropout · Skip\n→ Sigmoid"]
+            C1-->C2-->C3-->C4-->C5-->C6-->C7
+        end
+
+        subgraph FTT_ARCH["FT-Transformer  — ~1.2M params"]
+            direction TB
+            T1["Feature Tokenizer\neach scalar → 64-dim embedding"]
+            T2["[CLS] token prepend\n25 tokens total"]
+            T3["3× Transformer Encoder\n8 heads · GELU · d_model=64"]
+            T4["[CLS] output → FC → Sigmoid"]
+            T1-->T2-->T3-->T4
+        end
+    end
+
+    subgraph GBDT_ARCH["Gradient Boosting"]
+        direction TB
+        LGB_A["LightGBM\nOptuna-tuned · 40 trials\nmax_depth · num_leaves\nlearning_rate · lambda"]
+        XGB_A["XGBoost\nOptuna-tuned · 40 trials\nmax_depth · eta\nsubsample · colsample"]
+        CAT_A["CatBoost\nNative categorical encoding\nborder_count · depth\nl2_leaf_reg"]
+    end
+
+    subgraph META["Stacking Layer"]
+        OOF["Out-of-Fold Predictions\n5 probability columns\n[p_cnn, p_ftt, p_lgb, p_xgb, p_cat]"]
+        LR["Logistic Regression\nMeta-Learner\nCalibratedClassifierCV"]
+        THRESH["Youden-J Threshold\noptimal_t = argmax(TPR−FPR)\nCost weight: FN × 1.5"]
+    end
+
+    PRED(["Final P(CVD)\n∈ 0,1"])
+
+    INPUT --> CNN_ARCH
+    INPUT --> FTT_ARCH
+    INPUT --> LGB_A
+    INPUT --> XGB_A
+    INPUT --> CAT_A
+
+    C7 -->|"p_cnn (avg 5 folds)"| OOF
+    T4 -->|"p_ftt (avg 5 folds)"| OOF
+    LGB_A -->|"p_lgb"| OOF
+    XGB_A -->|"p_xgb"| OOF
+    CAT_A -->|"p_cat"| OOF
+
+    OOF --> LR --> THRESH --> PRED
+
+    style CNN_ARCH fill:#2a1f10,stroke:#ffa657,stroke-width:2px,color:#e6edf3
+    style FTT_ARCH fill:#1a2332,stroke:#58a6ff,stroke-width:2px,color:#e6edf3
+    style GBDT_ARCH fill:#10232a,stroke:#7ee787,stroke-width:2px,color:#e6edf3
+    style META fill:#2a1a2a,stroke:#d2a8ff,stroke-width:2px,color:#e6edf3
+    style FOLD fill:#1f1a14,stroke:#ffa657,stroke-dasharray:5 5,color:#e6edf3
+        </div>
+      </div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#ffa657"></div>CNN-BiLSTM-Attention (Deep Learning)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#58a6ff"></div>FT-Transformer (Deep Learning)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#7ee787"></div>Gradient Boosting (LGB + XGB + CatBoost)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#d2a8ff"></div>Stacking Meta-Learner</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       SECTION 5 — PERFORMANCE METRICS
+  ═══════════════════════════════════════════ -->
+  <div class="section" id="metrics">
+    <div class="section-header">
+      <div class="section-number">5</div>
+      <h2>Performance Metrics</h2>
+    </div>
+    <p class="section-desc">
+      Held-out test set performance (20% of 68,335 cleaned samples). Bootstrap 95% CIs from 1,000 resamples.
+    </p>
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-value">~74%</div>
+        <div class="metric-label">Accuracy</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value">~82%</div>
+        <div class="metric-label">AUROC</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value">~77%</div>
+        <div class="metric-label">AUPRC</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value">~72%</div>
+        <div class="metric-label">Sensitivity</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value">~77%</div>
+        <div class="metric-label">Specificity</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value">5-fold CV</div>
+        <div class="metric-label">Cross-Validation Strategy</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value">68,335</div>
+        <div class="metric-label">Training Samples</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value">24</div>
+        <div class="metric-label">Engineered Features</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value">5</div>
+        <div class="metric-label">Ensemble Components</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value">2.56M</div>
+        <div class="metric-label">CNN-BiLSTM Parameters</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value">Youden-J</div>
+        <div class="metric-label">Threshold Selection</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-value">~50ms</div>
+        <div class="metric-label">API Latency (no SHAP)</div>
+      </div>
+    </div>
+
+    <br/>
+
+    <div class="diagram-card">
+      <div class="diagram-body">
+        <div class="mermaid">
+graph LR
+    subgraph PIPELINE_SUMMARY["End-to-End Pipeline Summary"]
+        direction LR
+        IN["📋 11 Raw\nClinical Features"]
+        FE2["⚙️ Feature Engineering\n+13 derived → 24 total"]
+        M1["🧠 Deep Learning\nCNN-BiLSTM × 5 folds\nFT-Transformer × 5 folds"]
+        M2["🌲 Boosting\nLGB + XGB + CatBoost"]
+        ST["🎯 Stacking\nLogistic Regression\nmeta-learner"]
+        XAI2["💡 XAI Layer\nSHAP + MC Dropout\n+ DiCE + Ollama"]
+        OUT["📊 Output\nP(CVD) + Risk tier\n+ Explanation\n+ Recommendations"]
+        IN --> FE2 --> M1 & M2 --> ST --> XAI2 --> OUT
+    end
+
+    style PIPELINE_SUMMARY fill:#161b22,stroke:#58a6ff,stroke-width:2px,color:#e6edf3
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  CardioSense AI — Architecture &amp; Workflow Diagrams &nbsp;|&nbsp;
+  Generated 2026-04-18 &nbsp;|&nbsp;
+  Dataset: Kaggle Cardiovascular Disease (70,000 records)
+</footer>
+
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'dark',
+    themeVariables: {
+      primaryColor: '#1f2d3d',
+      primaryTextColor: '#e6edf3',
+      primaryBorderColor: '#58a6ff',
+      lineColor: '#8b949e',
+      secondaryColor: '#161b22',
+      tertiaryColor: '#0d1117',
+      background: '#0d1117',
+      mainBkg: '#161b22',
+      nodeBorder: '#30363d',
+      clusterBkg: '#1a2332',
+      titleColor: '#e6edf3',
+      edgeLabelBackground: '#161b22',
+      sequenceNumberColor: '#0d1117',
+      activationBkgColor: '#1f2d3d',
+      activationBorderColor: '#58a6ff',
+      actorLineColor: '#8b949e',
+      signalColor: '#e6edf3',
+      signalTextColor: '#e6edf3',
+      labelBoxBkgColor: '#1a2332',
+      labelBoxBorderColor: '#58a6ff',
+      labelTextColor: '#e6edf3',
+      loopTextColor: '#e6edf3',
+      noteBorderColor: '#ffa657',
+      noteBkgColor: '#2a1f10',
+      noteTextColor: '#e6edf3',
+      fontSize: '14px'
+    },
+    flowchart: {
+      htmlLabels: true,
+      curve: 'basis',
+      padding: 20
+    },
+    sequence: {
+      diagramMarginX: 20,
+      diagramMarginY: 20,
+      actorMargin: 60,
+      width: 160,
+      height: 55,
+      boxMargin: 10,
+      boxTextMargin: 5,
+      noteMargin: 10,
+      messageMargin: 40,
+      mirrorActors: false,
+      useMaxWidth: true
+    }
+  });
+
+  // Smooth-scroll nav links
+  document.querySelectorAll('nav a').forEach(link => {
+    link.addEventListener('click', e => {
+      e.preventDefault();
+      document.querySelectorAll('nav a').forEach(a => a.classList.remove('active'));
+      link.classList.add('active');
+      const target = document.querySelector(link.getAttribute('href'));
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+
+  // Highlight active nav on scroll
+  const sections = document.querySelectorAll('.section');
+  const navLinks = document.querySelectorAll('nav a');
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(s => {
+      if (window.scrollY >= s.offsetTop - 100) current = '#' + s.id;
+    });
+    navLinks.forEach(a => {
+      a.classList.toggle('active', a.getAttribute('href') === current);
+    });
+  });
+</script>
+</body>
+</html>
